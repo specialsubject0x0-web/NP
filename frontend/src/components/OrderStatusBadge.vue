@@ -1,13 +1,26 @@
-<!-- 訂單狀態標籤。中文名稱在 composables/format.ts 的 STATUS_LABELS（【可修改】）。 -->
+<!-- 訂單狀態標籤：支援繁體中文 / English 雙語顯示。 -->
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { OrderStatus } from '@/api/types'
 import { STATUS_LABELS } from '@/composables/format'
+import { useLocale } from '@/composables/useLocale'
 
-defineProps<{ status: OrderStatus }>()
+const props = defineProps<{ status: OrderStatus }>()
+const { isEn } = useLocale()
+
+const EN_STATUS: Record<OrderStatus, string> = {
+  pending_payment: 'Pending Payment',
+  paid: 'Paid',
+  shipped: 'Shipped',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+}
+
+const label = computed(() => (isEn.value ? EN_STATUS[props.status] : STATUS_LABELS[props.status]))
 </script>
 
 <template>
-  <span class="badge" :class="`badge--${status}`">{{ STATUS_LABELS[status] }}</span>
+  <span class="badge" :class="`badge--${status}`">{{ label }}</span>
 </template>
 
 <style scoped>

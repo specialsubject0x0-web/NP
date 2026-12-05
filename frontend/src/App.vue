@@ -1,7 +1,9 @@
-<!-- 最外層版面：頁首 + 目前頁面 + 頁尾。 -->
+<!-- 最外層版面：頁首 + 目前頁面 + 頁尾 + 全站浮動通知 + 離線常見問題客服小幫手。 -->
 <script setup lang="ts">
+import CustomerService from '@/components/CustomerService.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
+import ToastBar from '@/components/ToastBar.vue'
 </script>
 
 <template>
@@ -11,6 +13,8 @@ import SiteHeader from '@/components/SiteHeader.vue'
     <RouterView />
   </main>
   <SiteFooter />
+  <ToastBar />
+  <CustomerService />
 </template>
 
 <style scoped>

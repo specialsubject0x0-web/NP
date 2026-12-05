@@ -1,6 +1,7 @@
-<!-- 金額明細（小計、折扣、運費、總計）。金額來自後端試算或訂單，這個元件只負責顯示。 -->
+<!-- 金額明細（小計、折扣、運費、總計）：支援繁體中文 / English 雙語顯示。 -->
 <script setup lang="ts">
 import { formatPrice } from '@/composables/format'
+import { useLocale } from '@/composables/useLocale'
 
 defineProps<{
   subtotal: number
@@ -9,26 +10,27 @@ defineProps<{
   total: number
   couponCode?: string | null
 }>()
+const { t } = useLocale()
 </script>
 
 <template>
   <dl class="summary">
     <div>
-      <dt>商品小計</dt>
+      <dt>{{ t('summarySubtotal') }}</dt>
       <dd>{{ formatPrice(subtotal) }}</dd>
     </div>
     <div v-if="discount > 0">
       <dt>
-        優惠折抵<span v-if="couponCode">（{{ couponCode }}）</span>
+        {{ t('summaryDiscount') }}<span v-if="couponCode">（{{ couponCode }}）</span>
       </dt>
       <dd>−{{ formatPrice(discount) }}</dd>
     </div>
     <div>
-      <dt>運費</dt>
-      <dd>{{ shippingFee === 0 ? '免運' : formatPrice(shippingFee) }}</dd>
+      <dt>{{ t('summaryShipping') }}</dt>
+      <dd>{{ shippingFee === 0 ? t('summaryFreeShip') : formatPrice(shippingFee) }}</dd>
     </div>
     <div class="total">
-      <dt>總計</dt>
+      <dt>{{ t('summaryTotal') }}</dt>
       <dd class="price">{{ formatPrice(total) }}</dd>
     </div>
   </dl>

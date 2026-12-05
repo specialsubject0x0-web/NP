@@ -1,14 +1,15 @@
-<!-- 頁尾：文字來自 content/footer.json（【手動修改區】）。 -->
+<!-- 頁尾：雙語店名與示範聲明。 -->
 <script setup lang="ts">
-import footer from '@/content/footer.json'
+import { useLocale } from '@/composables/useLocale'
+
+const { t } = useLocale()
 </script>
 
 <template>
   <footer class="footer">
     <div class="inner">
-      <p>{{ footer.about }}</p>
-      <p>{{ footer.contact }}</p>
-      <p class="muted">{{ footer.copyright }}</p>
+      <strong>{{ t('shopName') }}</strong>
+      <p class="muted">{{ t('footerNote') }}</p>
     </div>
   </footer>
 </template>
@@ -16,15 +17,16 @@ import footer from '@/content/footer.json'
 <style scoped>
 .footer {
   border-top: 1px solid var(--color-line);
-  font-size: var(--text-sm);
+  margin-top: var(--space-6);
+  background: var(--color-surface);
 }
 .inner {
   max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--space-5) var(--space-4);
+  font-size: var(--text-sm);
 }
 p {
-  margin: 0 0 var(--space-1);
-  max-width: 60ch;
+  margin: var(--space-1) 0 0;
 }
 </style>

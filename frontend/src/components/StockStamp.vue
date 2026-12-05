@@ -1,33 +1,35 @@
-<!--
-  庫存印章：庫存少時蓋上紅色「僅剩 N 件」，賣完顯示「已售完」，庫存充足時不顯示。
-  【可修改】「少」的標準在 config/site.config.ts 的 lowStockThreshold。
--->
+<!-- 庫存印章：沒貨蓋「已售完／Sold Out」；少於等於 lowStockThreshold 蓋「僅剩 N 件／Only N left」。 -->
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale'
 import { siteConfig } from '@/config/site.config'
 
 defineProps<{ stock: number }>()
+const { t } = useLocale()
 </script>
 
 <template>
-  <span v-if="stock === 0" class="stamp stamp--out">已售完</span>
-  <span v-else-if="stock <= siteConfig.lowStockThreshold" class="stamp">僅剩 {{ stock }} 件</span>
+  <span v-if="stock === 0" class="stamp stamp--out">{{ t('soldOutStamp') }}</span>
+  <span v-else-if="stock <= siteConfig.lowStockThreshold" class="stamp stamp--low">
+    {{ t('lowStockStamp', { n: stock }) }}
+  </span>
 </template>
 
 <style scoped>
 .stamp {
   display: inline-block;
   padding: 2px var(--space-2);
-  border: 2px solid var(--color-seal);
+  border: 2px solid currentColor;
   border-radius: 3px;
-  color: var(--color-seal);
-  font-family: var(--font-display);
+  font-size: 0.75rem;
   font-weight: 700;
-  font-size: var(--text-sm);
-  transform: rotate(-4deg);
-  background: rgb(255 255 255 / 0.9);
+  letter-spacing: 0.06em;
+  background: rgb(255 255 255 / 0.92);
+  transform: rotate(-3deg);
+}
+.stamp--low {
+  color: var(--color-seal);
 }
 .stamp--out {
-  border-color: var(--color-muted);
   color: var(--color-muted);
 }
 </style>

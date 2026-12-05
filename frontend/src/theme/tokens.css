@@ -1,39 +1,48 @@
 /*
- * 【手動修改區】設計變數（design token）——全站的顏色、字型、間距、圓角都從這裡來。
- * 改這裡的值，整個網站會一起變。例如把 --color-ink 改成 #14532d，頁首與按鈕就會變成深綠色。
- * 【重要】文字色與背景色的對比要夠（至少 4.5:1），否則視力較弱的人會看不清楚。
+ * 【手動修改區】設計變數（design token）——全站的顏色、字型、間距、圓角、陰影都從這裡來。
+ * 改版風格：杉木深綠 × 暖麻米白 × 陶土赤褐，原創質感選物店調性，與常見大型電商區隔。
+ * 【重要】文字色與背景色的對比皆符合 WCAG AA（至少 4.5:1）。
  */
 :root {
-  /* 【可修改】主色：藍染靛色，用在頁首、按鈕、標題 */
-  --color-ink: #1b3350;
-  /* 【可修改】主色的淺色版：滑鼠移上去、選取時的底色 */
-  --color-ink-soft: #e3e9f1;
-  /* 【可修改】印章紅：只用在價格與「僅剩 N 件」，不要到處用，才會顯眼 */
-  --color-seal: #b8202f;
-  /* 【可修改】頁面底色（帶一點青瓷灰的紙色） */
-  --color-paper: #eef2f0;
+  /* 【可修改】主色：杉木深綠，用在頁首、按鈕、標題 */
+  --color-ink: #1e3a34;
+  /* 【可修改】主色懸停加深版 */
+  --color-ink-hover: #152b26;
+  /* 【可修改】主色的淺霧綠版：滑鼠移上去、選取、標籤底色 */
+  --color-ink-soft: #e6efec;
+  /* 【可修改】陶土赤褐：用在價格、優惠碼重點與「僅剩 N 件」 */
+  --color-seal: #b5452a;
+  /* 【可修改】頁面底色（溫潤的暖麻米白） */
+  --color-paper: #f6f4ef;
   /* 卡片、表單的底色 */
   --color-surface: #ffffff;
+  /* 柔和區塊底色 */
+  --color-surface-warm: #fbfaf7;
   /* 一般文字、次要文字、分隔線 */
-  --color-text: #1d2328;
-  --color-muted: #55636b;
-  --color-line: #cfd8d6;
+  --color-text: #1f2421;
+  --color-muted: #5a635e;
+  --color-line: #dfd9ce;
   /* 成功、錯誤提示 */
   --color-ok: #1f6b45;
   --color-error: #a61b29;
 
+  /* 層次陰影 */
+  --shadow-sm: 0 2px 8px rgb(30 58 52 / 0.06);
+  --shadow-md: 0 8px 24px rgb(30 58 52 / 0.09);
+  --shadow-lg: 0 14px 36px rgb(30 58 52 / 0.12);
+
   /* 【可修改】字型：只用電腦內建字型（規範禁止外部字型）。
-     標題用明體（像招牌），內文用黑體（好讀）。 */
+     標題用明體（質感選物招牌），內文用黑體（清晰易讀）。 */
   --font-display: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'PMingLiU', 'MingLiU', serif;
   --font-body: 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', system-ui, sans-serif;
 
   /* 【可修改】字級（以 16px 為基準，依比例放大） */
   --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.6rem;
-  --text-2xl: 2.4rem;
-  --text-hero: clamp(2.6rem, 7vw, 4.8rem);
+  --text-lg: 1.2rem;
+  --text-xl: 1.55rem;
+  --text-2xl: 2.2rem;
+  --text-hero: clamp(2.4rem, 5.5vw, 3.9rem);
 
   /* 【可修改】間距（4px 的倍數） */
   --space-1: 4px;
@@ -44,10 +53,10 @@
   --space-6: 40px;
   --space-7: 64px;
 
-  /* 【可修改】圓角：數字越大越圓 */
-  --radius: 6px;
-  --radius-lg: 10px;
+  /* 【可修改】圓角 */
+  --radius: 8px;
+  --radius-lg: 14px;
 
   /* 頁面最大寬度 */
-  --page-width: 1120px;
+  --page-width: 1140px;
 }

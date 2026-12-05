@@ -1,14 +1,34 @@
 <!--
-  商品圖（佔位圖）：沒有授權的商品照片（假設 A-11），所以用「色塊＋商品名第一個字」做成像招牌或印章的圖。
-  顏色來自後端商品資料的 image_color。
-  【可修改】想換成真的照片：把下面 <div> 換成 <img :src="..." :alt="name">（記得一定要有 alt）。
+  商品圖元件：優先顯示對應的真實商品照片（見 config/product-images.ts）；
+  若未設定圖片或載入失敗，則自動退回「色塊＋商品名第一個字」的印章佔位圖。
 -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { getProductImageUrl } from '@/config/product-images'
 
-const props = withDefaults(defineProps<{ name: string; color: string; size?: 'sm' | 'md' | 'lg' }>(), {
-  size: 'md',
-})
+const props = withDefaults(
+  defineProps<{
+    name: string
+    color: string
+    productId?: number
+    size?: 'sm' | 'md' | 'lg'
+  }>(),
+  {
+    productId: undefined,
+    size: 'md',
+  },
+)
+
+const loadFailed = ref(false)
+
+watch(
+  () => props.productId,
+  () => {
+    loadFailed.value = false
+  },
+)
+
+const imageUrl = computed(() => (loadFailed.value ? undefined : getProductImageUrl(props.productId)))
 
 // Array.from 才能正確取出中文字（避免把一個字切成兩半）
 const glyph = computed(
@@ -17,8 +37,12 @@ const glyph = computed(
 </script>
 
 <template>
+  <div v-if="imageUrl" class="image image--photo" :class="`image--${size}`">
+    <img :src="imageUrl" :alt="name" class="photo" loading="lazy" @error="loadFailed = true" />
+  </div>
   <div
-    class="image"
+    v-else
+    class="image image--fallback"
     :class="`image--${size}`"
     :style="{ backgroundColor: color }"
     role="img"
@@ -36,9 +60,17 @@ const glyph = computed(
   border-radius: var(--radius);
   overflow: hidden;
   position: relative;
+  background: var(--color-surface-warm);
 }
-/* 內框線，讓色塊有一點印章、招牌的感覺 */
-.image::after {
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+/* 內框線，僅套用在佔位色塊上 */
+.image--fallback::after {
   content: '';
   position: absolute;
   inset: 8%;

@@ -1,6 +1,6 @@
 <!--
-  商品列表：搜尋、篩選、排序、分頁（US-001）。篩選條件放在網址上，可以分享或重新整理不消失。
-  每頁幾個由 config/site.config.ts 的 productsPerPage 決定。
+  商品列表：搜尋、篩選、排序、分頁、載入骨架屏與空狀態提示（US-001）。
+  篩選條件放在網址上，可以分享或重新整理不消失。
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
@@ -12,10 +12,12 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import PaginationNav from '@/components/PaginationNav.vue'
 import ProductFilters, { type Filters } from '@/components/ProductFilters.vue'
 import ProductGrid from '@/components/ProductGrid.vue'
+import { useLocale } from '@/composables/useLocale'
 import { siteConfig } from '@/config/site.config'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useLocale()
 const categories = ref<Category[]>([])
 const result = ref<Page<Product> | null>(null)
 const error = ref<string | null>(null)
@@ -79,14 +81,21 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <h1>全部商品</h1>
+    <h1>{{ t('productsTitle') }}</h1>
     <ProductFilters :categories="categories" :model-value="filters" @apply="apply" />
     <ErrorMessage :message="error" />
-    <p v-if="result" class="muted" aria-live="polite">共 {{ result.total }} 件商品</p>
-    <ProductGrid v-if="result?.items.length" :products="result.items" />
-    <p v-else-if="result && !loading" class="empty">
-      找不到符合條件的商品。試試其他關鍵字，或<RouterLink to="/products">看全部商品</RouterLink>。
+    <p v-if="result" class="muted count-line" aria-live="polite">
+      {{ t('productsCount', { n: result.total }) }}
     </p>
+
+    <div v-if="loading && !result" class="skeleton-grid" aria-label="載入商品中">
+      <div v-for="n in 4" :key="n" class="skeleton-card" />
+    </div>
+    <ProductGrid v-else-if="result?.items.length" :products="result.items" />
+    <div v-else-if="result && !loading" class="empty panel">
+      <p>{{ t('productsEmpty') }}</p>
+      <RouterLink to="/products" class="btn btn--ghost btn--small">{{ t('heroBtn') }}</RouterLink>
+    </div>
     <PaginationNav
       v-if="result"
       :page="result.page"
@@ -98,7 +107,46 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.count-line {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.skeleton-card {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 25%,
+    var(--color-surface-warm) 50%,
+    var(--color-line) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
 .empty {
-  padding: var(--space-6) 0;
+  text-align: center;
+  padding: var(--space-6);
+}
+.empty p {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+}
+@media (max-width: 900px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>
