@@ -5,9 +5,12 @@
 """
 
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import Settings, get_settings
 from app.core.deps import CSRF_HEADER, csrf_protect
@@ -61,6 +64,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get(f'{API_PREFIX}/health', tags=['system'], summary='健康檢查')
     def health() -> dict[str, str]:
         return {'status': 'ok'}
+
+    # 雲端單體部署（Docker / Render）時，由 FastAPI 同源提供建置後的前端靜態檔（不影響本機開發與 OpenAPI 契約）
+    static_dir = Path(__file__).resolve().parents[2] / 'static_frontend'
+    index_html = static_dir / 'index.html'
+    if index_html.is_file():
+        for sub in ('assets', 'images'):
+            sub_dir = static_dir / sub
+            if sub_dir.is_dir():
+                app.mount(f'/{sub}', StaticFiles(directory=sub_dir), name=f'frontend-{sub}')
+
+        @app.get('/{full_path:path}', include_in_schema=False)
+        def serve_spa(full_path: str) -> Response:
+            candidate = (static_dir / full_path).resolve()
+            if full_path and candidate.is_file() and candidate.is_relative_to(static_dir.resolve()):
+                return FileResponse(candidate)
+            return FileResponse(index_html)
 
     return app
 

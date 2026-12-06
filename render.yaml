@@ -1,0 +1,16 @@
+# Render Blueprint：一鍵部署「日常拾集」完整前後端＋SQLite 資料庫（免費方案）
+services:
+  - type: web
+    name: daily-collect-shop
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: feature/frontend-redesign
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: SHOP_ENV
+        value: production
+      - key: SHOP_DATABASE_URL
+        value: sqlite:///./shop.db
+      - key: SHOP_PAYMENT_WEBHOOK_SECRET
+        generateValue: true
