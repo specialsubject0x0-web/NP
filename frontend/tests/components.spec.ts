@@ -9,6 +9,9 @@ import ProductImage from '@/components/ProductImage.vue'
 import QuantityInput from '@/components/QuantityInput.vue'
 import StockStamp from '@/components/StockStamp.vue'
 import { formatDate, formatPrice } from '@/composables/format'
+import { setLocale, useLocale } from '@/composables/useLocale'
+import { faqCategories, faqItems, getFaqByCategory, searchFaq } from '@/content/faqData'
+import { categoryEnMap, productEnMap } from '@/locales/messages'
 
 describe('format', () => {
   it('金額加上千分位與 NT$', () => expect(formatPrice(12345)).toBe('NT$12,345'))
@@ -16,11 +19,22 @@ describe('format', () => {
 })
 
 describe('ProductImage', () => {
-  it('取商品名第一個中文字，並提供替代文字', () => {
+  it('未指定商品 ID 時取商品名第一個中文字，並提供替代文字', () => {
     const w = mount(ProductImage, { props: { name: '0.5 鋼珠筆（五色組）', color: '#123456' } })
     expect(w.text()).toBe('鋼')
     expect(w.attributes('role')).toBe('img')
     expect(w.attributes('aria-label')).toBe('0.5 鋼珠筆（五色組）')
+  })
+
+  it('有對應商品圖片時顯示 img，載入失敗時退回佔位色塊', async () => {
+    const w = mount(ProductImage, { props: { productId: 1, name: '手沖咖啡濾杯', color: '#b45309' } })
+    const img = w.find('img')
+    expect(img.exists()).toBe(true)
+    expect(img.attributes('src')).toBe('/images/products/p1.jpg')
+    expect(img.attributes('alt')).toBe('手沖咖啡濾杯')
+    await img.trigger('error')
+    expect(w.find('img').exists()).toBe(false)
+    expect(w.text()).toBe('手')
   })
 })
 
@@ -90,5 +104,27 @@ describe('ProductFilters', () => {
       modelValue: { q: '筆', category_id: 1, min_price: null, max_price: null, sort: 'name' },
     })
     expect((w.find('#f-q').element as HTMLInputElement).value).toBe('筆')
+  })
+})
+
+describe('faqData & bilingual locale', () => {
+  it('共有 5 大分類與 14 題常見問題，且中英文皆支援分類篩選與關鍵字搜尋', () => {
+    expect(faqCategories).toHaveLength(5)
+    expect(faqItems).toHaveLength(14)
+    expect(getFaqByCategory('orders')).toHaveLength(3)
+    expect(searchFaq('免運', null, 'zh-TW').some((i) => i.id === 'shipping-1')).toBe(true)
+    expect(searchFaq('free shipping', null, 'en').some((i) => i.id === 'shipping-1')).toBe(true)
+    expect(searchFaq('不存在的奇怪問題')).toHaveLength(0)
+  })
+
+  it('16 件商品與 4 大分類皆有英文對照，且語言切換後可切回繁體中文', () => {
+    expect(Object.keys(productEnMap)).toHaveLength(16)
+    expect(Object.keys(categoryEnMap)).toHaveLength(4)
+    const { t, productName } = useLocale()
+    setLocale('en')
+    expect(t('shopName')).toBe('Little Days Market')
+    expect(productName(1, '手沖咖啡濾杯')).toBe('Ceramic Pour-Over Coffee Dripper')
+    setLocale('zh-TW')
+    expect(t('shopName')).toBe('小日子雜貨舖')
   })
 })

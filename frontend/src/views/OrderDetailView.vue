@@ -8,12 +8,15 @@ import { useRoute } from 'vue-router'
 import { ApiError, newIdempotencyKey } from '@/api/client'
 import { cancelOrder, fetchOrder, payOrder } from '@/api/orders'
 import type { Order } from '@/api/types'
+import CheckoutStepper from '@/components/CheckoutStepper.vue'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import OrderStatusBadge from '@/components/OrderStatusBadge.vue'
 import PriceSummary from '@/components/PriceSummary.vue'
 import { formatDate, formatPrice } from '@/composables/format'
+import { useLocale } from '@/composables/useLocale'
 
 const route = useRoute()
+const { t, productName } = useLocale()
 const order = ref<Order | null>(null)
 const notFound = ref(false)
 const error = ref<string | null>(null)
@@ -62,36 +65,37 @@ onMounted(load)
       <p><RouterLink to="/orders">回到我的訂單</RouterLink></p>
     </div>
     <template v-else-if="order">
+      <CheckoutStepper :step="3" />
       <div class="head">
-        <h1>訂單 #{{ order.id }}</h1>
+        <h1>{{ t('orderHeading', { id: order.id }) }}</h1>
         <OrderStatusBadge :status="order.status" />
       </div>
-      <p class="muted">下單時間 {{ formatDate(order.created_at) }}</p>
+      <p class="muted">{{ t('orderCreatedAt') }} {{ formatDate(order.created_at) }}</p>
       <p v-if="message" class="ok" role="status">{{ message }}</p>
       <ErrorMessage :message="error" />
 
       <div class="layout">
         <section class="panel">
-          <h2>商品</h2>
+          <h2>{{ t('orderItemsTitle') }}</h2>
           <table class="table">
             <thead>
               <tr>
-                <th>商品</th>
-                <th class="num">單價</th>
-                <th class="num">數量</th>
-                <th class="num">小計</th>
+                <th>{{ t('thProduct') }}</th>
+                <th class="num">{{ t('thUnitPrice') }}</th>
+                <th class="num">{{ t('thQty') }}</th>
+                <th class="num">{{ t('thLineTotal') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in order.items" :key="item.product_id">
-                <td>{{ item.product_name }}</td>
+                <td>{{ productName(item.product_id, item.product_name) }}</td>
                 <td class="num">{{ formatPrice(item.unit_price) }}</td>
                 <td class="num">{{ item.quantity }}</td>
                 <td class="num">{{ formatPrice(item.line_total) }}</td>
               </tr>
             </tbody>
           </table>
-          <h2 class="ship">收件資訊</h2>
+          <h2 class="ship">{{ t('shippingInfoTitle') }}</h2>
           <p>{{ order.recipient_name }}　{{ order.recipient_phone }}<br />{{ order.shipping_address }}</p>
         </section>
         <aside class="panel">
@@ -103,8 +107,10 @@ onMounted(load)
             :coupon-code="order.coupon_code"
           />
           <div v-if="order.status === 'pending_payment'" class="actions">
-            <button class="btn" :disabled="busy" @click="act('pay')">付款（模擬）</button>
-            <button class="btn btn--ghost" :disabled="busy" @click="act('cancel')">取消訂單</button>
+            <button class="btn" :disabled="busy" @click="act('pay')">{{ t('paySimBtn') }}</button>
+            <button class="btn btn--ghost" :disabled="busy" @click="act('cancel')">
+              {{ t('cancelOrderBtn') }}
+            </button>
           </div>
         </aside>
       </div>
