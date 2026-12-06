@@ -1,68 +1,116 @@
-# 購物網站（AI 協作開發・前後端分離）
+# 日常拾集（Little Days Market）— 購物網站（AI 協作開發・前後端分離）
 
-示範店名「小日子雜貨舖」。後端 FastAPI、前端 Vue 3，依 `AGENTS.md` 規範開發。
+> 本專案為「網路程式設計」期末專題。前端採用 **Vue 3 + Vite + Pinia**，後端採用 **FastAPI + SQLAlchemy + SQLite（Alembic Migration）**，依 `AGENTS.md` 規範開發。
 
-## 快速開始
+---
 
-### 只看前端（不需要後端，課堂展示與學生修改用）
+## 一、如何開啟網站（組員快速啟動指南）
+
+請先確認你已拉取最新程式碼（新版程式在 `feature/frontend-redesign` 分支）：
 ```bash
-cd frontend
-npm install
-npm run dev:mock        # 打開 http://localhost:5173
+git fetch origin
+git checkout feature/frontend-redesign
 ```
-示範帳號：`demo@example.com／demo12345`（會員）、`admin@example.com／admin12345`（管理員）。
-示範優惠碼：`WELCOME100`（滿 500 折 100）、`SAVE10`（9 折最多折 200）、`EXPIRED50`（已過期）。
-Mock 模式的資料存在瀏覽器記憶體，**重新整理頁面會還原**。
 
-### 前後端一起跑
-```bash
-# 終端機 1：後端（需要 uv 與 Python 3.14）
+### 模式 A：完整前後端＋真實 SQLite 資料庫（推薦・老師要求使用資料庫）
+
+此模式下，註冊帳號、購物車、下單、扣庫存與後台修改都會**真正寫進 `backend/shop.db` 資料庫永久保存**（重新整理頁面或登出再登入都不會消失）。
+
+#### 1. 啟動後端（終端機 1，需 Python 3.14 或 `uv`）
+> 若電腦尚未安裝 `uv`，可先執行一次 `pip install uv`（`uv` 會自動下載 Python 3.14，不需手動安裝）。
+
+**Windows PowerShell：**
+```powershell
 cd backend
-cp .env.example .env
-uv sync
-uv run python -m scripts.seed               # 建資料表＋示範資料
-uv run uvicorn app.main:app --reload        # http://127.0.0.1:8000/docs 可看 API 文件
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+uv sync --no-dev
+uv run python -m scripts.seed                # 建立 shop.db 資料庫與 16 件商品／示範帳號
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-# 終端機 2：前端
+**macOS / Linux：**
+```bash
+cd backend
+cp -n .env.example .env
+uv sync --no-dev
+uv run python -m scripts.seed
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+* 後端啟動後，可於 `http://127.0.0.1:8000/docs` 檢視互動式 Swagger API 文件。
+
+#### 2. 啟動前端（終端機 2，需 Node.js 20+）
+```bash
 cd frontend
 npm install
-npm run dev             # http://localhost:5173，/api 會自動轉給後端
+npm run dev
 ```
+* 開啟瀏覽器前往：**http://localhost:5173/**（`/api` 會自動代理轉送至本機後端 `127.0.0.1:8000`）。
+* *(註：若先前曾在同一個瀏覽器開過 Mock 模式，新版 `src/main.ts` 會自動解除殘留的 `mockServiceWorker`；重新整理一次即可正常寫入真實資料庫。)*
 
-### 檢查（和 CI 相同）
+---
+
+### 模式 B：只看前端（免裝 Python／免開後端，純瀏覽器展示用）
+
+如果只需要快速看畫面或做簡報截圖，可不開後端，直接啟動 MSW Mock 模式：
 ```bash
+cd frontend
+npm install
+npm run dev:mock        # 打開 http://localhost:5173/
+```
+* Mock 模式資料存在瀏覽器記憶體中，**重新整理頁面會還原**。
+
+---
+
+### 模式 C：免費雲端常駐部署（Render 一鍵部署，24 小時固定網址）
+
+專案根目錄已提供單體同源部署設定檔（`Dockerfile` 與 `render.yaml`），由 FastAPI 同網域提供建置後的前端與真實 SQLite 資料庫：
+1. 以組上 GitHub 帳號登入 [Render](https://render.com/)。
+2. 點右上角 **+ New → Blueprint**，選擇本倉庫 `specialsubject0x0-web/NP`，分支選 `feature/frontend-redesign`。
+3. 確認偵測到 `daily-collect-shop`（Free 方案）後點 **Apply**，等待約 3～5 分鐘即取得永久 HTTPS 網址。
+
+---
+
+## 二、示範帳號與優惠碼
+
+* **一般會員帳號**：`demo@example.com` ／ `demo12345`
+* **管理員帳號**：`admin@example.com` ／ `admin12345`（登入後可進入頁首「後台」）
+* **測試優惠碼**：
+  * `WELCOME100`：滿 NT$500 折 NT$100
+  * `SAVE10`：全館 9 折（最高折 NT$200）
+  * `EXPIRED50`：已過期（測試錯誤提示用）
+
+---
+
+## 三、前端改版亮點摘要（Before／After）
+
+1. **原創品牌與配色**：更名為「**日常拾集（Little Days Market）**」，採用「杉木深綠 × 暖麻米白 × 陶土赤褐」配色系統，避免與常見大型電商撞風格。
+2. **16 件商品實拍圖**：取代原本單字色塊，本機存放於 `frontend/public/images/products/`，完整出處與授權紀錄見 `docs/image-sources.md`。
+3. **電商互動升級**：置頂頁首＋公告列、卡片快速加購（加入後原地變 `− 已加 N 件 +` 並鎖定庫存上限）、全站 Toast、首頁優惠碼一鍵複製、購物車滿千免運進度條、結帳三步驟條、商品頁麵包屑與同分類推薦、篩選一鍵清除與載入骨架屏。
+4. **雙語切換（`EN / 繁中`）**：頁首右上角可即時切換全站英文介面（含 16 件商品、4 大分類與 14 題 FAQ），方便英文簡報 Demo，且不改動後端 API 契約。
+5. **離線兩層式客服小幫手與升級版 `/faq`**：共用 5 大分類 × 14 題題庫（`frontend/src/content/faqData.ts`），免外部 AI API Key，支援關鍵字搜尋與 Demo 模擬工單。
+
+---
+
+## 四、自動化檢查指令（與 CI 相同）
+
+```bash
+# 後端檢查
 cd backend && uv run ruff check . && uv run mypy app && uv run pytest --cov=app --cov-branch --cov-fail-under=80
-cd frontend && npm run lint && npm run typecheck && npm run test && npm run build && npm run e2e
+
+# 前端檢查
+cd frontend && npm run lint && npm run typecheck && npm run test && npm run build
 ```
 
-### 放上 GitHub
-```bash
-git remote add origin https://github.com/<你的帳號>/<倉庫>.git
-git push -u origin main
-git push -u origin feature/sprint-1-mvp   # 然後在 GitHub 開 Pull Request，CI 會自動執行
-```
-`main` 只有原始規範；全部程式在 `feature/sprint-1-mvp`，依 AGENTS.md 3.5「合併由人決定」。
+---
 
-## 重要文件
-- `docs/decisions.md`：**請先看**。人已決定的事項，以及 Agent 先採用、需要你確認的假設
-- `docs/regulations/business-rules.md`：業務規則 R-01～R-18
-- `docs/code-guide.md`：程式碼導覽
-- `handoff.md`：目前進度與下一步
+## 五、重要文件導覽
 
-## 原始使用說明
-
-## 使用方式
-1. 把整個資料夾放到你的專案根目錄，執行 `git init`，在此資料夾啟動 Claude Code（或其他 Harness）。
-2. 先請 Agent 讀取 AGENTS.md，並逐項回答第 7 章「待人決定事項」（尤其是第 12 項：老師對前端修改的要求）。
-3. 依序：PO 寫 Epic/Story → SA/UI/DBA 設計並定案 API 契約 → Scrum Master 規劃 Sprint → 人核可 → 前後端平行開發 → PR + CI + 三種審查 → 人合併。
-4. 學生要手動修改前端：先在 `docs/frontend-changes.md` 登記預計修改的項目，再用 `npm run dev:mock` 邊改邊看。
-5. 每個 Sprint 結束後，請 scrum-master 更新 `docs/presentation/results-log.md`，之後照 `presentation-brief.md` 製作簡報。
-6. 每個 Sprint 回顧後，把踩過的坑補進 AGENTS.md 第 9 章。
-
-## 資料夾
-- `backend/`：FastAPI 純 API
-- `frontend/`：Vue 3 + Vite 單頁應用（可獨立運行）
-- `docs/api/openapi.yaml`：前後端唯一契約
-- `docs/presentation/`：老師的簡報大綱與內容規劃（presentation-brief.md）、素材與結果紀錄（results-log.md）
-- `docs/code-guide.md`：程式碼導覽（給看得懂用）
-- `.claude/agents/`：11 個角色
+* `docs/frontend-changes.md`：前端手動修改紀錄表（Before／After）
+* `docs/image-sources.md`：16 件商品圖片出處與授權總表
+* `docs/presentation/demo-script.md`：4 分鐘現場 Demo 劇本與改版對照表
+* `docs/presentation/presentation-brief.md`：老師簡報大綱與內容規劃
+* `docs/presentation/results-log.md`：Sprint 數據與簡報素材紀錄
+* `docs/decisions.md`：架構決策與待確認假設
+* `docs/regulations/business-rules.md`：業務規則 R-01～R-18
+* `docs/code-guide.md`：程式碼導覽
+* `handoff.md`：交接進度
