@@ -24,7 +24,7 @@ function loginAs(id: number): void {
 describe('首頁與商品', () => {
   it('首頁顯示文案、分類與精選商品', async () => {
     const { wrapper } = await mountWithApp(HomeView)
-    expect(wrapper.text()).toContain('小日子雜貨舖')
+    expect(wrapper.text()).toContain('日常拾集')
     expect(wrapper.text()).toContain('3C 配件')
     expect(wrapper.findAll('.card')).toHaveLength(4)
   })

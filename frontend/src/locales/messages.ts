@@ -89,7 +89,7 @@ export const categoryZhNotes: Readonly<Record<string, string>> = {
 
 export const messages = {
   'zh-TW': {
-    shopName: '小日子雜貨舖',
+    shopName: '日常拾集',
     tagline: '把日常用品挑得仔細一點',
     announceShipping: '全館滿 NT$1,000 免運費',
     announceWelcome: '輸入 WELCOME100 滿 500 折 100',
@@ -215,9 +215,9 @@ export const messages = {
     faqHelpDesc: '點擊畫面右下角的「客服小幫手」，可直接瀏覽分類問答或建立示範詢問單。',
     supportFabOpen: '客服小幫手',
     supportFabClose: '收合客服',
-    supportTitle: '小日子客服小幫手',
+    supportTitle: '日常拾集客服小幫手',
     supportSub: '常見問題・離線自動回覆',
-    supportWelcome: '您好！歡迎來到小日子雜貨舖。請先選擇下方問題分類，或直接輸入關鍵字搜尋常見問題。',
+    supportWelcome: '您好！歡迎來到日常拾集。請先選擇下方問題分類，或直接輸入關鍵字搜尋常見問題。',
     supportChooseCat: '選擇問題分類',
     supportLeaveMsg: '留下聯絡訊息',
     supportBackSearch: '返回搜尋',

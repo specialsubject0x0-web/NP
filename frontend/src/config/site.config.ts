@@ -5,7 +5,7 @@
 
 export const siteConfig = {
   // 【可修改】店名：出現在頁首、瀏覽器分頁標題、頁尾
-  shopName: '小日子雜貨舖',
+  shopName: '日常拾集',
 
   // 【可修改】標語：出現在首頁大標題下方與頁首店名旁
   tagline: '把日常用品挑得仔細一點',

@@ -125,6 +125,6 @@ describe('faqData & bilingual locale', () => {
     expect(t('shopName')).toBe('Little Days Market')
     expect(productName(1, '手沖咖啡濾杯')).toBe('Ceramic Pour-Over Coffee Dripper')
     setLocale('zh-TW')
-    expect(t('shopName')).toBe('小日子雜貨舖')
+    expect(t('shopName')).toBe('日常拾集')
   })
 })
